@@ -12,9 +12,9 @@ static const char* pathDelimiter = "\\";
 static const char* pathDelimiter = "/";
 #endif
 
-/// Is returned by StringReadUntilArr
-/// terminator is the exact symbol string ended with
-/// position is the file position on the terminator of the string
+/// Is returned by StringReadUntilArr;
+/// .terminator is the exact symbol string ended with;
+/// .position is the file position on the terminator of the string
 struct StringReadResult{
     char terminator;
     long position;

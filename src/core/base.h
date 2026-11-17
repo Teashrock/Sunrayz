@@ -32,7 +32,7 @@ long StringReadUntil(FILE* source, char until, char** dest);
 /// then writes it by a provided char* pointer (dest).
 /// Returns struct StringReadResult.
 /// No need to allocate dest in advance.
-struct StringReadResult StringReadUntilArr(FILE* source, const char* const until[], size_t arrAmount, char** dest);
+struct StringReadResult StringReadUntilArr(FILE* source, const char* const until, char** dest);
 
 /// Checks if a string can be seamlessly converted into an integer.
 /// Warning: expects a zstring.

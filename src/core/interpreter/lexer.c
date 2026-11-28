@@ -13,23 +13,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char* tokenStrings[] = {
-    ":",
-    "&",
-    "=",
-    "!=",
-    "<",
-    "<=",
-    ">",
-    ">=",
-    "=="
-};
-static const char nonTokenChars[] = {9, 10, 13, 32}; // Tab, whitespace, caret shift, and newline
+// First four ones are tab, whitespace, caret shift, and newline
+// The rest are syntactic tokens
+static const char* terminators = "\t \r\n:&=!<>";
 
 __attribute__((always_inline))
 static inline bool CharIsIgnored(char c) {
-    for (int i = 0; i < 4; i++) { // The 4 here is the length of ignored array
-        if (c == nonTokenChars[i]) {
+    for (int i = 0; i < 4; i++) { // Checking the first four characters of terminators array
+        if (c == terminators[i]) {
             return true;
         }
     }
@@ -124,7 +115,7 @@ SzToken* Tokenise(const char* fileName) {
             }
             // Reading from the current position in file
             // until we meet a tab, a whitespace, a caret shift, or a newline
-            struct StringReadResult result = StringReadUntilArr(f, (char[]){9, 10, 13, 32}, &workedString);
+            struct StringReadResult result = StringReadUntilArr(f, terminators, &workedString);
             fseek(f, result.position + 1, SEEK_SET);
 
             if (strcmp(workedString, ":")) {

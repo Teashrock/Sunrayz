@@ -17,9 +17,12 @@
 // The rest are syntactic tokens
 static const char* terminators = "\t \r\n:&=!<>";
 
+#define NONTOKEN_TERMINATORS 4
+
 __attribute__((always_inline))
 static inline bool CharIsIgnored(char c) {
-    for (int i = 0; i < 4; i++) { // Checking the first four characters of terminators array
+    // Checking only the non-token terminators, which come first in the array
+    for (int i = 0; i < NONTOKEN_TERMINATORS; i++) {
         if (c == terminators[i]) {
             return true;
         }
@@ -118,18 +121,8 @@ SzToken* Tokenise(const char* fileName) {
             struct StringReadResult result = StringReadUntilArr(f, terminators, &workedString);
             fseek(f, result.position + 1, SEEK_SET);
 
-            if (strcmp(workedString, ":")) {
-                int idx; // idx == -1 is when it's not needed; TODO: refactor this later
-                size_t workedStringLength = strlen(workedString);
-                if (workedString[0] == ':') {
-                    CreateMultipleTokens(-1, (char*[]){":", NULL}, MTOKEN_METHOD_XO, workedStringLength, workedString, &currToken, &prevToken);
-                } else if (workedString[workedStringLength - 1] == ':') {
-                    CreateMultipleTokens(-1, (char*[]){NULL, ":"}, MTOKEN_METHOD_OX, workedStringLength, workedString, &currToken, &prevToken);
-                } else if ((idx = re_matchp(colonRegex, workedString, &matchLength)) != -1) {
-                    CreateMultipleTokens(idx, (char*[]){NULL, ":", NULL}, MTOKEN_METHOD_OXO, workedStringLength, workedString, &currToken, &prevToken);
-                } else {
-                    goto singleToken;
-                }
+            if (!CharIsIgnored(result.terminator)) {
+                
             } else {
                 singleToken:
                 currToken = CreateToken();

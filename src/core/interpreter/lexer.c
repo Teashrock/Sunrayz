@@ -20,7 +20,7 @@ static const char* terminators = "\t \r\n:&=!<>";
 #define NONTOKEN_TERMINATORS 4
 
 __attribute__((always_inline))
-static inline bool CharIsIgnored(char c) {
+static inline bool CharIsNonToken(char c) {
     // Checking only the non-token terminators, which come first in the array
     for (int i = 0; i < NONTOKEN_TERMINATORS; i++) {
         if (c == terminators[i]) {
@@ -110,7 +110,7 @@ SzToken* Tokenise(const char* fileName) {
                 exit(1);
             }
         }
-        if (!CharIsIgnored(*c)) {
+        if (!CharIsNonToken(*c)) {
             fseek(f, -1, SEEK_CUR);
             
             if (tree) { // Backing up current token pointer if tree exists
@@ -121,7 +121,7 @@ SzToken* Tokenise(const char* fileName) {
             struct StringReadResult result = StringReadUntilArr(f, terminators, &workedString);
             fseek(f, result.position + 1, SEEK_SET);
 
-            if (!CharIsIgnored(result.terminator)) {
+            if (!CharIsNonToken(result.terminator)) {
                 
             } else {
                 singleToken:
